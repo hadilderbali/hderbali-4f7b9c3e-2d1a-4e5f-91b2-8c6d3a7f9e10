@@ -1,0 +1,152 @@
+### API Testing File
+### Use this file with REST Client extension in VS Code, or copy commands to curl/Postman
+
+@baseUrl = http://localhost:3000
+@adminToken = 
+@viewerToken = 
+@ownerToken = 
+
+#######################################################
+### Step 1: Login as ADMIN
+#######################################################
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@test.com",
+  "password": "password123"
+}
+
+### Copy the access_token from response and set it as @adminToken above
+
+#######################################################
+### Step 2: Login as VIEWER
+#######################################################
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "viewer@test.com",
+  "password": "password123"
+}
+
+### Copy the access_token from response and set it as @viewerToken above
+
+#######################################################
+### Step 3: Login as OWNER
+#######################################################
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "owner@test.com",
+  "password": "password123"
+}
+
+### Copy the access_token from response and set it as @ownerToken above
+
+#######################################################
+### TASKS - Create Task (ADMIN - Should succeed)
+#######################################################
+POST {{baseUrl}}/tasks
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "title": "Test Task from ADMIN",
+  "description": "This task was created by admin",
+  "category": "Work",
+  "status": "Todo"
+}
+
+#######################################################
+### TASKS - Create Task (VIEWER - Should fail with 403)
+#######################################################
+POST {{baseUrl}}/tasks
+Authorization: Bearer {{viewerToken}}
+Content-Type: application/json
+
+{
+  "title": "Test Task from VIEWER",
+  "category": "Work",
+  "status": "Todo"
+}
+
+#######################################################
+### TASKS - List All Tasks (Any role - Should succeed)
+#######################################################
+GET {{baseUrl}}/tasks
+Authorization: Bearer {{adminToken}}
+
+#######################################################
+### TASKS - Get Task by ID (Any role - Should succeed)
+#######################################################
+GET {{baseUrl}}/tasks/1
+Authorization: Bearer {{adminToken}}
+
+#######################################################
+### TASKS - Update Task (ADMIN - Should succeed)
+#######################################################
+PUT {{baseUrl}}/tasks/1
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "status": "InProgress",
+  "title": "Updated Task Title"
+}
+
+#######################################################
+### TASKS - Update Task (VIEWER - Should fail with 403)
+#######################################################
+PUT {{baseUrl}}/tasks/1
+Authorization: Bearer {{viewerToken}}
+Content-Type: application/json
+
+{
+  "status": "Done"
+}
+
+#######################################################
+### TASKS - Delete Task (ADMIN - Should succeed)
+#######################################################
+DELETE {{baseUrl}}/tasks/1
+Authorization: Bearer {{adminToken}}
+
+#######################################################
+### TASKS - Delete Task (VIEWER - Should fail with 403)
+#######################################################
+DELETE {{baseUrl}}/tasks/2
+Authorization: Bearer {{viewerToken}}
+
+#######################################################
+### AUDIT LOG - Get Audit Logs (ADMIN/OWNER - Should succeed)
+#######################################################
+GET {{baseUrl}}/audit-log
+Authorization: Bearer {{adminToken}}
+
+#######################################################
+### AUDIT LOG - Get Audit Logs (VIEWER - Should fail with 403)
+#######################################################
+GET {{baseUrl}}/audit-log
+Authorization: Bearer {{viewerToken}}
+
+#######################################################
+### ERROR TESTING - Unauthenticated Request (Should fail with 401)
+#######################################################
+GET {{baseUrl}}/tasks
+
+#######################################################
+### ERROR TESTING - Invalid Token (Should fail with 401)
+#######################################################
+GET {{baseUrl}}/tasks
+Authorization: Bearer invalid-token-here
+
+#######################################################
+### ERROR TESTING - Task Not Found (Should fail with 404)
+#######################################################
+GET {{baseUrl}}/tasks/99999
+Authorization: Bearer {{adminToken}}
+
+
+

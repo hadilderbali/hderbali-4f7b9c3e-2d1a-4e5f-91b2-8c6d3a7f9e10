@@ -1,0 +1,13 @@
+import { Module, forwardRef } from '@nestjs/common';
+import { AuditService } from './audit.service';
+import { AuditController } from './audit.controller';
+import { AuthModule } from '../auth/auth.module';
+
+@Module({
+  imports: [forwardRef(() => AuthModule)], // Import AuthModule to use guards (forwardRef for circular dependency)
+  controllers: [AuditController],
+  providers: [AuditService],
+  exports: [AuditService], // Export for use in other modules (e.g., TasksService)
+})
+export class AuditModule {}
+
